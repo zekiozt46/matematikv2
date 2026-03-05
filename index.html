@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f0e17" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Matematik" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Sıfırdan Matematik</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0f0e17;
+      --surface: #1a1929;
+      --card: #201f33;
+      --accent1: #ff6b35;
+      --accent2: #ffd166;
+      --accent3: #06d6a0;
+      --accent4: #118ab2;
+      --accent5: #c77dff;
+      --text: #fffffe;
+      --muted: #a7a9be;
+      --danger: #ef476f;
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      max-width: 480px;
+      margin: 0 auto;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* ── SCREEN SYSTEM ── */
+    .screen { display: none; min-height: 100dvh; flex-direction: column; padding: 0; animation: fadeIn .3s ease; }
+    .screen.active { display: flex; }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+
+    /* ── SPLASH ── */
+    #splash {
+      background: radial-gradient(ellipse at 30% 20%, #2a1f4e 0%, var(--bg) 60%);
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px 24px;
+      gap: 0;
+    }
+    .splash-logo {
+      font-size: 80px;
+      margin-bottom: 16px;
+      animation: bounce 2s infinite;
+    }
+    @keyframes bounce { 0%,100% {transform:translateY(0)} 50% {transform:translateY(-10px)} }
+    .splash-title {
+      font-family: 'Space Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--accent1);
+      margin-bottom: 8px;
+      letter-spacing: -1px;
+    }
+    .splash-sub {
+      font-size: 15px;
+      color: var(--muted);
+      margin-bottom: 48px;
+    }
+    .stars-row {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 40px;
+    }
+    .star-item { font-size: 24px; animation: pop .4s ease; }
+    .star-item:nth-child(2) { animation-delay:.1s; }
+    .star-item:nth-child(3) { animation-delay:.2s; }
+    @keyframes pop { from{transform:scale(0)} to{transform:scale(1)} }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent1), #ff9a5c);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: 17px;
+      padding: 16px 48px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(255,107,53,.4);
+      transition: transform .15s, box-shadow .15s;
+      width: 100%;
+      max-width: 320px;
+    }
+    .btn-primary:active { transform: scale(0.96); box-shadow: 0 4px 12px rgba(255,107,53,.3); }
+
+    /* ── HOME ── */
+    #home { padding: 0 0 100px; }
+    .home-header {
+      background: linear-gradient(160deg, #1e1b3a 0%, var(--surface) 100%);
+      padding: 52px 24px 28px;
+      position: relative;
+      overflow: hidden;
+    }
+    .home-header::before {
+      content: '∑';
+      position: absolute;
+      right: -10px;
+      top: 10px;
+      font-size: 140px;
+      color: rgba(255,255,255,.03);
+      font-family: 'Space Mono', monospace;
+    }
+    .home-greeting { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+    .home-title { font-size: 26px; font-weight: 900; margin-bottom: 16px; }
+    .xp-bar-wrap { background: rgba(255,255,255,.08); border-radius: 50px; height: 8px; overflow: hidden; margin-top: 4px; }
+    .xp-bar { height: 100%; border-radius: 50px; background: linear-gradient(90deg, var(--accent3), var(--accent2)); transition: width .8s cubic-bezier(.34,1.56,.64,1); }
+    .xp-label { font-size: 12px; color: var(--muted); margin-top: 6px; display: flex; justify-content: space-between; }
+    .streak-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,209,102,.12);
+      border: 1px solid rgba(255,209,102,.25);
+      border-radius: 50px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent2);
+      margin-top: 14px;
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 24px 24px 12px;
+    }
+
+    /* ── LEVEL CARDS ── */
+    .levels-grid { display: flex; flex-direction: column; gap: 12px; padding: 0 16px; }
+    .level-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: transform .15s, border-color .15s, box-shadow .15s;
+      position: relative;
+      overflow: hidden;
+    }
+    .level-card:active { transform: scale(0.97); }
+    .level-card.unlocked:hover { border-color: var(--card-accent); box-shadow: 0 4px 20px var(--card-glow); }
+    .level-card.locked { opacity: .5; cursor: not-allowed; }
+    .level-card.completed { border-color: var(--accent3); }
+    .level-card::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--card-accent, transparent);
+      opacity: .6;
+    }
+    .level-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      flex-shrink: 0;
+    }
+    .level-info { flex: 1; min-width: 0; }
+    .level-name { font-weight: 800; font-size: 16px; margin-bottom: 3px; }
+    .level-desc { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .level-progress-mini { margin-top: 8px; }
+    .level-prog-bar { background: rgba(255,255,255,.08); border-radius: 50px; height: 5px; overflow: hidden; }
+    .level-prog-fill { height: 100%; border-radius: 50px; transition: width .6s ease; }
+    .level-prog-label { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .level-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 50px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .badge-done { background: rgba(6,214,160,.15); color: var(--accent3); }
+    .badge-new { background: rgba(255,107,53,.15); color: var(--accent1); }
+    .badge-lock { background: rgba(255,255,255,.07); color: var(--muted); }
+
+    /* ── TOPIC SCREEN ── */
+    #topic { padding: 0 0 100px; }
+    .topic-header {
+      padding: 52px 24px 24px;
+      position: relative;
+    }
+    .back-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      margin-bottom: 20px;
+    }
+    .topic-icon-big { font-size: 48px; margin-bottom: 12px; }
+    .topic-title-big { font-size: 26px; font-weight: 900; margin-bottom: 6px; }
+    .topic-subtitle { font-size: 14px; color: var(--muted); }
+    .topic-stats {
+      display: flex;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .stat-chip {
+      background: rgba(255,255,255,.06);
+      border-radius: 10px;
+      padding: 10px 14px;
+      text-align: center;
+      flex: 1;
+    }
+    .stat-num { font-size: 20px; font-weight: 900; }
+    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 1px; }
+    .lessons-list { display: flex; flex-direction: column; gap: 10px; padding: 0 16px; }
+    .lesson-item {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      transition: transform .12s;
+      border: 1.5px solid transparent;
+    }
+    .lesson-item:active { transform: scale(0.97); }
+    .lesson-item.done { border-color: rgba(6,214,160,.3); }
+    .lesson-item.locked { opacity: .4; cursor: not-allowed; }
+    .lesson-num {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    .lesson-text { flex: 1; }
+    .lesson-name { font-weight: 700; font-size: 15px; }
+    .lesson-hint { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .lesson-arrow { color: var(--muted); font-size: 18px; }
+
+    /* ── LESSON SCREEN ── */
+    #lesson { padding: 0; background: var(--bg); }
+    .lesson-topbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 48px 20px 16px;
+      background: var(--surface);
+    }
+    .progress-track {
+      flex: 1;
+      background: rgba(255,255,255,.1);
+      border-radius: 50px;
+      height: 8px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent1), var(--accent2));
+      border-radius: 50px;
+      transition: width .4s ease;
+    }
+    .heart-display { display: flex; gap: 4px; }
+    .heart { font-size: 18px; }
+
+    .lesson-content { flex: 1; padding: 24px 20px; overflow-y: auto; }
+    .question-card {
+      background: var(--card);
+      border-radius: 24px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .q-type-label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--accent2);
+      margin-bottom: 12px;
+    }
+    .q-text {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.4;
+      margin-bottom: 8px;
+    }
+    .q-visual {
+      font-family: 'Space Mono', monospace;
+      font-size: 22px;
+      background: rgba(255,255,255,.05);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      margin: 14px 0;
+      letter-spacing: 2px;
+    }
+    .choices { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+    .choice-btn {
+      background: rgba(255,255,255,.05);
+      border: 2px solid rgba(255,255,255,.08);
+      border-radius: 14px;
+      padding: 16px 18px;
+      color: var(--text);
+      font-family: 'Nunito', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      transition: all .15s;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .choice-btn:active { transform: scale(0.97); }
+    .choice-btn.correct { background: rgba(6,214,160,.15); border-color: var(--accent3); color: var(--accent3); }
+    .choice-btn.wrong { background: rgba(239,71,111,.15); border-color: var(--danger); color: var(--danger); }
+    .choice-btn.selected { border-color: var(--accent4); background: rgba(17,138,178,.1); }
+    .choice-letter {
+      width: 28px; height: 28px;
+      border-radius: 8px;
+      background: rgba(255,255,255,.08);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    .input-answer {
+      width: 100%;
+      background: rgba(255,255,255,.05);
+      border: 2px solid rgba(255,255,255,.1);
+      border-radius: 14px;
+      padding: 16px 18px;
+      color: var(--text);
+      font-family: 'Space Mono', monospace;
+      font-size: 24px;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+      transition: border-color .2s;
+      margin-top: 16px;
+    }
+    .input-answer:focus { border-color: var(--accent4); }
+    .input-answer.correct { border-color: var(--accent3); color: var(--accent3); }
+    .input-answer.wrong { border-color: var(--danger); color: var(--danger); }
+
+    .feedback-bar {
+      padding: 16px 20px;
+      border-radius: 16px;
+      margin: 0 20px 16px;
+      display: none;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .feedback-bar.show { display: flex; }
+    .feedback-bar.correct-fb { background: rgba(6,214,160,.12); border: 1.5px solid rgba(6,214,160,.3); }
+    .feedback-bar.wrong-fb { background: rgba(239,71,111,.12); border: 1.5px solid rgba(239,71,111,.3); }
+    .fb-icon { font-size: 24px; flex-shrink: 0; }
+    .fb-title { font-weight: 800; font-size: 15px; margin-bottom: 2px; }
+    .fb-correct { color: var(--accent3); }
+    .fb-wrong { color: var(--danger); }
+    .fb-text { font-size: 13px; color: var(--muted); }
+
+    .lesson-footer {
+      padding: 12px 20px 32px;
+      background: var(--surface);
+    }
+    .continue-btn {
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent1), #ff9a5c);
+      color: white;
+      border: none;
+      border-radius: 16px;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: 17px;
+      padding: 18px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(255,107,53,.35);
+      transition: transform .15s;
+    }
+    .continue-btn:active { transform: scale(0.97); }
+    .continue-btn:disabled { opacity: .4; cursor: not-allowed; background: rgba(255,255,255,.1); box-shadow: none; }
+
+    /* ── RESULT SCREEN ── */
+    #result {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px 24px;
+      background: radial-gradient(ellipse at 50% 0%, #1e2f1e 0%, var(--bg) 60%);
+      gap: 0;
+    }
+    .result-emoji { font-size: 90px; margin-bottom: 16px; animation: bounce 2s infinite; }
+    .result-title { font-size: 32px; font-weight: 900; color: var(--accent3); margin-bottom: 8px; }
+    .result-sub { font-size: 15px; color: var(--muted); margin-bottom: 32px; }
+    .result-stats {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 40px;
+      width: 100%;
+      justify-content: center;
+    }
+    .result-stat {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 20px 24px;
+      flex: 1;
+      max-width: 120px;
+    }
+    .rs-num { font-size: 28px; font-weight: 900; margin-bottom: 4px; }
+    .rs-label { font-size: 12px; color: var(--muted); }
+    .btn-secondary {
+      background: rgba(255,255,255,.07);
+      color: var(--text);
+      border: 1.5px solid rgba(255,255,255,.1);
+      border-radius: 50px;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      padding: 14px 32px;
+      cursor: pointer;
+      margin-top: 12px;
+      width: 100%;
+      max-width: 320px;
+      transition: background .15s;
+    }
+    .btn-secondary:active { background: rgba(255,255,255,.12); }
+
+    /* ── CONFETTI ── */
+    .confetti-wrap {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      pointer-events: none;
+      z-index: 999;
+      overflow: hidden;
+    }
+    .confetti-piece {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      top: -20px;
+      animation: confettiFall linear forwards;
+      border-radius: 2px;
+    }
+    @keyframes confettiFall {
+      to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* ── NAV ── */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: rgba(26,25,41,.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid rgba(255,255,255,.07);
+      display: flex;
+      padding: 8px 0 20px;
+      z-index: 100;
+    }
+    .nav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 8px;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: var(--muted);
+      font-family: 'Nunito', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      transition: color .15s;
+    }
+    .nav-item.active { color: var(--accent1); }
+    .nav-icon { font-size: 22px; }
+
+    /* ── PROFILE ── */
+    #profile { padding: 0 0 100px; }
+    .profile-header {
+      background: linear-gradient(160deg, #1a1535 0%, var(--surface) 100%);
+      padding: 52px 24px 32px;
+      text-align: center;
+    }
+    .avatar {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent5), var(--accent4));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      margin: 0 auto 14px;
+      box-shadow: 0 0 0 4px rgba(199,125,255,.2);
+    }
+    .profile-name { font-size: 22px; font-weight: 900; margin-bottom: 4px; }
+    .profile-level { font-size: 14px; color: var(--muted); }
+    .achievements { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 16px; }
+    .achievement-card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 18px;
+      text-align: center;
+    }
+    .ach-icon { font-size: 36px; margin-bottom: 8px; }
+    .ach-title { font-size: 14px; font-weight: 800; margin-bottom: 3px; }
+    .ach-desc { font-size: 12px; color: var(--muted); }
+    .ach-locked { opacity: .3; filter: grayscale(1); }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.1); border-radius: 2px; }
+  </style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash" class="screen active">
+  <div class="splash-logo">🧮</div>
+  <div class="splash-title">Sıfırdan<br>Matematik</div>
+  <div class="splash-sub">Temel aritmetikten cebire<br>adım adım öğren</div>
+  <div class="stars-row">
+    <div class="star-item">⭐</div>
+    <div class="star-item">⭐</div>
+    <div class="star-item">⭐</div>
+  </div>
+  <button class="btn-primary" onclick="goHome()">Öğrenmeye Başla 🚀</button>
+</div>
+
+<!-- HOME -->
+<div id="home" class="screen">
+  <div class="home-header">
+    <div class="home-greeting">Hoş geldin! 👋</div>
+    <div class="home-title">Matematik Yolculuğun</div>
+    <div class="streak-badge">🔥 <span id="streak-count">0</span> Günlük Seri</div>
+    <div style="margin-top:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span style="font-size:13px;font-weight:700;">Toplam İlerleme</span>
+        <span style="font-size:13px;color:var(--accent2);font-weight:700;" id="total-xp-label">0 XP</span>
+      </div>
+      <div class="xp-bar-wrap"><div class="xp-bar" id="total-xp-bar" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <div class="section-title">Konular</div>
+  <div class="levels-grid" id="levels-grid"></div>
+</div>
+
+<!-- TOPIC DETAIL -->
+<div id="topic" class="screen">
+  <div class="topic-header">
+    <button class="back-btn" onclick="showScreen('home')">← Geri</button>
+    <div class="topic-icon-big" id="topic-icon"></div>
+    <div class="topic-title-big" id="topic-title"></div>
+    <div class="topic-subtitle" id="topic-subtitle"></div>
+    <div class="topic-stats">
+      <div class="stat-chip">
+        <div class="stat-num" id="t-lessons">0</div>
+        <div class="stat-lbl">Ders</div>
+      </div>
+      <div class="stat-chip">
+        <div class="stat-num" id="t-done">0</div>
+        <div class="stat-lbl">Tamamlandı</div>
+      </div>
+      <div class="stat-chip">
+        <div class="stat-num" id="t-xp">0</div>
+        <div class="stat-lbl">XP</div>
+      </div>
+    </div>
+  </div>
+  <div class="section-title">Dersler</div>
+  <div class="lessons-list" id="lessons-list"></div>
+</div>
+
+<!-- LESSON -->
+<div id="lesson" class="screen">
+  <div class="lesson-topbar">
+    <button class="back-btn" style="margin:0;" onclick="exitLesson()">✕</button>
+    <div class="progress-track"><div class="progress-fill" id="lesson-progress"></div></div>
+    <div class="heart-display" id="hearts-display"></div>
+  </div>
+  <div class="lesson-content" id="lesson-content"></div>
+  <div class="feedback-bar" id="feedback-bar">
+    <div class="fb-icon" id="fb-icon"></div>
+    <div>
+      <div class="fb-title" id="fb-title"></div>
+      <div class="fb-text" id="fb-text"></div>
+    </div>
+  </div>
+  <div class="lesson-footer">
+    <button class="continue-btn" id="continue-btn" onclick="handleContinue()" disabled>Cevapla</button>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="result" class="screen">
+  <div class="result-emoji" id="result-emoji">🎉</div>
+  <div class="result-title" id="result-title">Harika!</div>
+  <div class="result-sub" id="result-sub">Dersi tamamladın!</div>
+  <div class="result-stats">
+    <div class="result-stat"><div class="rs-num" id="r-xp" style="color:var(--accent2)">+0</div><div class="rs-label">XP</div></div>
+    <div class="result-stat"><div class="rs-num" id="r-acc" style="color:var(--accent3)">0%</div><div class="rs-label">Doğruluk</div></div>
+    <div class="result-stat"><div class="rs-num" id="r-time" style="color:var(--accent5)">0s</div><div class="rs-label">Süre</div></div>
+  </div>
+  <button class="btn-primary" style="max-width:320px;" onclick="showScreen('home')">Devam Et</button>
+  <button class="btn-secondary" onclick="retryLesson()">Tekrar Dene</button>
+</div>
+
+<!-- PROFILE -->
+<div id="profile" class="screen">
+  <div class="profile-header">
+    <div class="avatar">🦊</div>
+    <div class="profile-name">Öğrenci</div>
+    <div class="profile-level" id="profile-level">Başlangıç Seviyesi</div>
+  </div>
+  <div class="section-title">Başarımlar</div>
+  <div class="achievements" id="achievements-grid"></div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav" id="bottom-nav" style="display:none;">
+  <button class="nav-item active" onclick="switchTab('home',this)">
+    <div class="nav-icon">🏠</div>Anasayfa
+  </button>
+  <button class="nav-item" onclick="switchTab('profile',this)">
+    <div class="nav-icon">👤</div>Profil
+  </button>
+</div>
+
+<div class="confetti-wrap" id="confetti-wrap"></div>
+
+<script>
+// ═══════════════════════════════════
+//  DATA
+// ═══════════════════════════════════
+const CURRICULUM = [
+  {
+    id: 'arithmetic',
+    name: 'Temel Aritmetik',
+    icon: '➕',
+    color: '#ff6b35',
+    glow: 'rgba(255,107,53,.25)',
+    desc: 'Toplama, çıkarma, çarpma, bölme',
+    xpPerLesson: 15,
+    lessons: [
+      {
+        id: 'add1', name: 'Toplama - Temel', hint: '1 basamaklı sayılar',
+        questions: [
+          { type:'choice', q:'3 + 4 = ?', visual:'3 + 4 = ?', choices:['5','6','7','8'], answer:2, explain:'3 ile 4\'ü toplarsak 7 elde ederiz.' },
+          { type:'input', q:'5 + 9 = ?', visual:'5 + 9 = ?', answer:'14', explain:'5 + 9 = 14. Parmakları say: 9\'dan 5 ileri git.' },
+          { type:'choice', q:'Hangi sayı 6 + 3\'e eşittir?', visual:'6 + 3 = ?', choices:['7','8','9','10'], answer:2, explain:'6\'nın üstüne 3 koy: 7, 8, 9!' },
+          { type:'input', q:'12 + 8 = ?', visual:'12 + 8 = ?', answer:'20', explain:'12 + 8 = 20. Onlar: 1+0=1, Birler: 2+8=10, yani 20.' },
+          { type:'choice', q:'25 + 15 = ?', visual:'25 + 15 = ?', choices:['30','38','40','45'], answer:2, explain:'Birler: 5+5=10, Onlar: 2+1=3, toplam 40.' },
+        ]
+      },
+      {
+        id: 'sub1', name: 'Çıkarma - Temel', hint: 'Fark bulmak',
+        questions: [
+          { type:'choice', q:'8 - 3 = ?', visual:'8 - 3 = ?', choices:['3','4','5','6'], answer:2, explain:'8\'den 3 çıkar: 7, 6, 5. Cevap 5!' },
+          { type:'input', q:'15 - 7 = ?', visual:'15 - 7 = ?', answer:'8', explain:'15 - 7 = 8. 7+8=15 doğrulayarak kontrol edebilirsin.' },
+          { type:'choice', q:'20 - 9 = ?', visual:'20 - 9 = ?', choices:['9','10','11','12'], answer:2, explain:'20 - 9 = 11. 9 + 11 = 20 ✓' },
+          { type:'input', q:'30 - 14 = ?', visual:'30 - 14 = ?', answer:'16', explain:'30 - 14 = 16. 14 + 16 = 30 ✓' },
+        ]
+      },
+      {
+        id: 'mul1', name: 'Çarpma - Temel', hint: 'Çarpım tablosu',
+        questions: [
+          { type:'choice', q:'4 × 3 = ?', visual:'4 × 3 = ?', choices:['9','10','12','15'], answer:2, explain:'4 + 4 + 4 = 12. Yani 4\'ü 3 kez topla!' },
+          { type:'input', q:'6 × 5 = ?', visual:'6 × 5 = ?', answer:'30', explain:'6 × 5 = 30. 5\'ler: 5, 10, 15, 20, 25, 30.' },
+          { type:'choice', q:'7 × 8 = ?', visual:'7 × 8 = ?', choices:['54','56','58','64'], answer:1, explain:'7 × 8 = 56. Ezberlenmesi gereken zor bir çarpım!' },
+          { type:'input', q:'9 × 9 = ?', visual:'9 × 9 = ?', answer:'81', explain:'9 × 9 = 81. 9\'lar tablosunda son: 81.' },
+        ]
+      },
+      {
+        id: 'div1', name: 'Bölme - Temel', hint: 'Eşit paylaştırma',
+        questions: [
+          { type:'choice', q:'12 ÷ 4 = ?', visual:'12 ÷ 4 = ?', choices:['2','3','4','5'], answer:1, explain:'12 tane nesneyi 4\'e böl: her grupta 3 tane.' },
+          { type:'input', q:'20 ÷ 5 = ?', visual:'20 ÷ 5 = ?', answer:'4', explain:'20 ÷ 5 = 4. 5 × 4 = 20 ✓' },
+          { type:'choice', q:'36 ÷ 6 = ?', visual:'36 ÷ 6 = ?', choices:['5','6','7','8'], answer:1, explain:'36 ÷ 6 = 6. 6 × 6 = 36 ✓' },
+          { type:'input', q:'45 ÷ 9 = ?', visual:'45 ÷ 9 = ?', answer:'5', explain:'45 ÷ 9 = 5. 9 × 5 = 45 ✓' },
+        ]
+      },
+    ]
+  },
+  {
+    id: 'fractions',
+    name: 'Kesirler & Ondalıklar',
+    icon: '½',
+    color: '#ffd166',
+    glow: 'rgba(255,209,102,.25)',
+    desc: 'Kesir, ondalık ve yüzdeler',
+    xpPerLesson: 20,
+    lessons: [
+      {
+        id: 'frac1', name: 'Kesre Giriş', hint: 'Pay ve payda',
+        questions: [
+          { type:'choice', q:'1/2 ondalık olarak nedir?', visual:'1 ÷ 2 = ?', choices:['0.2','0.5','0.25','1.2'], answer:1, explain:'1 ÷ 2 = 0.5. Yarım = 0.5' },
+          { type:'input', q:'3/4 ondalık olarak yaz', visual:'3 ÷ 4 = ?', answer:'0.75', explain:'3 ÷ 4 = 0.75. Yüzde olarak %75.' },
+          { type:'choice', q:'1/4 + 1/4 = ?', visual:'1/4 + 1/4 = ?', choices:['1/2','2/4','1/8','Her ikisi de'], answer:3, explain:'1/4 + 1/4 = 2/4 = 1/2. İkisi de doğru!' },
+          { type:'input', q:'0.25 kesir olarak (örn: 1/4)', visual:'0.25 = ?/4', answer:'1/4', explain:'0.25 = 25/100 = 1/4. Sadeleştirdik.' },
+        ]
+      },
+      {
+        id: 'dec1', name: 'Ondalık İşlemler', hint: 'Toplama ve çıkarma',
+        questions: [
+          { type:'choice', q:'1.5 + 2.3 = ?', visual:'1.5 + 2.3 = ?', choices:['3.5','3.8','4.0','3.2'], answer:1, explain:'1+2=3, 0.5+0.3=0.8. Sonuç: 3.8' },
+          { type:'input', q:'5.7 - 2.4 = ?', visual:'5.7 - 2.4 = ?', answer:'3.3', explain:'5.7 - 2.4 = 3.3. Ondalık noktaları hizala!' },
+          { type:'choice', q:'0.6 × 10 = ?', visual:'0.6 × 10 = ?', choices:['0.06','6','60','600'], answer:1, explain:'10 ile çarpmak noktayı bir sağa kaydırır: 6' },
+          { type:'input', q:'3.6 ÷ 4 = ?', visual:'3.6 ÷ 4 = ?', answer:'0.9', explain:'3.6 ÷ 4 = 0.9. 4 × 0.9 = 3.6 ✓' },
+        ]
+      },
+      {
+        id: 'pct1', name: 'Yüzdeler', hint: 'Yüzde hesapları',
+        questions: [
+          { type:'choice', q:'50, 200\'ün yüzde kaçıdır?', visual:'50 / 200 = ?%', choices:['%20','%25','%30','%35'], answer:1, explain:'50/200 × 100 = %25. Çeyreği!' },
+          { type:'input', q:'200\'ün %30\'u nedir?', visual:'200 × 30/100 = ?', answer:'60', explain:'200 × 0.30 = 60. Ya da 200 ÷ 100 × 30 = 60.' },
+          { type:'choice', q:'Bir ürün 100₺\'dan %20 indirimle kaç ₺?', visual:'100 - (100×0.20) = ?', choices:['75₺','80₺','85₺','90₺'], answer:1, explain:'100 - 20 = 80₺. %20 indirim = 20₺ düşüş.' },
+        ]
+      },
+    ]
+  },
+  {
+    id: 'algebra',
+    name: 'Cebir & Denklemler',
+    icon: 'χ',
+    color: '#06d6a0',
+    glow: 'rgba(6,214,160,.25)',
+    desc: 'Değişkenler ve denklem çözme',
+    xpPerLesson: 25,
+    lessons: [
+      {
+        id: 'alg1', name: 'Değişkenler', hint: 'x nedir?',
+        questions: [
+          { type:'choice', q:'x + 5 = 12 → x = ?', visual:'x + 5 = 12', choices:['5','6','7','8'], answer:2, explain:'Her iki taraftan 5 çıkar: x = 12 - 5 = 7' },
+          { type:'input', q:'x - 8 = 4 → x = ?', visual:'x - 8 = 4', answer:'12', explain:'Her iki tarafa 8 ekle: x = 4 + 8 = 12' },
+          { type:'choice', q:'2x = 14 → x = ?', visual:'2x = 14', choices:['5','6','7','8'], answer:2, explain:'Her iki tarafı 2\'ye böl: x = 14 ÷ 2 = 7' },
+          { type:'input', q:'x ÷ 3 = 6 → x = ?', visual:'x ÷ 3 = 6', answer:'18', explain:'Her iki tarafı 3 ile çarp: x = 6 × 3 = 18' },
+        ]
+      },
+      {
+        id: 'alg2', name: 'Basit Denklemler', hint: '2 adımlı denklemler',
+        questions: [
+          { type:'choice', q:'2x + 3 = 11 → x = ?', visual:'2x + 3 = 11', choices:['3','4','5','6'], answer:1, explain:'Önce 3 çıkar: 2x=8. Sonra 2\'ye böl: x=4.' },
+          { type:'input', q:'3x - 2 = 13 → x = ?', visual:'3x - 2 = 13', answer:'5', explain:'Önce 2 ekle: 3x=15. Sonra 3\'e böl: x=5.' },
+          { type:'choice', q:'(x + 2) × 3 = 18 → x = ?', visual:'(x+2) × 3 = 18', choices:['3','4','5','6'], answer:1, explain:'Önce 3\'e böl: x+2=6. Sonra 2 çıkar: x=4.' },
+          { type:'input', q:'5x + 10 = 35 → x = ?', visual:'5x + 10 = 35', answer:'5', explain:'10 çıkar: 5x=25. 5\'e böl: x=5.' },
+        ]
+      },
+      {
+        id: 'alg3', name: 'Eşitsizlikler', hint: '< ve > ile çalışmak',
+        questions: [
+          { type:'choice', q:'x + 3 > 7 → x hangi değer sağlar?', visual:'x + 3 > 7', choices:['x = 3','x = 4','x = 5','x = 6'], answer:2, explain:'x > 4 olmalı. x=5 için: 5+3=8 > 7 ✓' },
+          { type:'choice', q:'2x < 10 → x için ne doğru?', visual:'2x < 10', choices:['x < 3','x < 4','x < 5','x < 6'], answer:2, explain:'2x < 10 → x < 5. Her iki tarafı 2\'ye böl.' },
+          { type:'input', q:'3x ≥ 12 → x en küçük tam sayı değeri?', visual:'3x ≥ 12', answer:'4', explain:'3x ≥ 12 → x ≥ 4. En küçük tam sayı: 4.' },
+        ]
+      },
+    ]
+  },
+  {
+    id: 'geometry',
+    name: 'Geometri',
+    icon: '△',
+    color: '#118ab2',
+    glow: 'rgba(17,138,178,.25)',
+    desc: 'Şekiller, alan ve çevre',
+    xpPerLesson: 25,
+    lessons: [
+      {
+        id: 'geo1', name: 'Çevre Hesaplama', hint: 'Dış hat uzunluğu',
+        questions: [
+          { type:'choice', q:'Kenarı 5 olan kare çevresi?', visual:'□  kenar = 5', choices:['15','20','25','30'], answer:1, explain:'Kare çevresi = 4 × kenar = 4 × 5 = 20' },
+          { type:'input', q:'5×8 dikdörtgen çevresi?', visual:'▭  5 × 8', answer:'26', explain:'Çevre = 2×(uzun + kısa) = 2×(8+5) = 2×13 = 26' },
+          { type:'choice', q:'Yarıçapı 7 dairenin çevresi? (π≈3.14)', visual:'○  r = 7', choices:['43.96','44.96','45.96','46.96'], answer:0, explain:'Çevre = 2πr = 2 × 3.14 × 7 = 43.96' },
+          { type:'input', q:'Eşkenar üçgen, kenar=6, çevresi?', visual:'△  kenar = 6', answer:'18', explain:'Eşkenar üçgen çevresi = 3 × kenar = 3 × 6 = 18' },
+        ]
+      },
+      {
+        id: 'geo2', name: 'Alan Hesaplama', hint: 'İç yüzey ölçüsü',
+        questions: [
+          { type:'choice', q:'4×6 dikdörtgen alanı?', visual:'▭  4 × 6', choices:['20','22','24','26'], answer:2, explain:'Alan = taban × yükseklik = 4 × 6 = 24' },
+          { type:'input', q:'Kenarı 9 olan karenin alanı?', visual:'□  kenar = 9', answer:'81', explain:'Kare alanı = kenar² = 9² = 81' },
+          { type:'choice', q:'Taban=8, yükseklik=5 üçgen alanı?', visual:'△  t=8, h=5', choices:['20','25','30','40'], answer:0, explain:'Üçgen alanı = (taban × yükseklik) ÷ 2 = 40 ÷ 2 = 20' },
+          { type:'input', q:'Yarıçapı 5 dairenin alanı? (π≈3.14)', visual:'○  r = 5', answer:'78.5', explain:'Alan = πr² = 3.14 × 25 = 78.5' },
+        ]
+      },
+      {
+        id: 'geo3', name: 'Pisagor Teoremi', hint: 'a² + b² = c²',
+        questions: [
+          { type:'choice', q:'Dik üçgen: a=3, b=4, c=?', visual:'a²+b²=c²\n3²+4²=?', choices:['5','6','7','8'], answer:0, explain:'9 + 16 = 25, √25 = 5. Ünlü 3-4-5 üçgeni!' },
+          { type:'input', q:'a=6, b=8, hipotenüs c=?', visual:'6²+8²=c²', answer:'10', explain:'36+64=100, √100=10. 6-8-10 üçgeni!' },
+          { type:'choice', q:'Hipotenüs=13, a=5, b=?', visual:'5²+b²=13²', choices:['10','11','12','14'], answer:2, explain:'25+b²=169 → b²=144 → b=12. 5-12-13 üçgeni!' },
+          { type:'input', q:'a=8, b=15, hipotenüs=?', visual:'8²+15²=c²', answer:'17', explain:'64+225=289, √289=17. 8-15-17 üçgeni!' },
+        ]
+      },
+    ]
+  }
+];
+
+const ACHIEVEMENTS = [
+  { id:'first', icon:'🌱', title:'İlk Adım', desc:'İlk dersi tamamla', check: s => s.totalLessons >= 1 },
+  { id:'streak3', icon:'🔥', title:'Alev Alev', desc:'3 gün üst üste', check: s => s.streak >= 3 },
+  { id:'xp100', icon:'⚡', title:'100 XP', desc:'100 XP kazan', check: s => s.totalXP >= 100 },
+  { id:'perfect', icon:'💯', title:'Mükemmel', desc:'%100 doğrulukla bitir', check: s => s.hasPerfect },
+  { id:'topic1', icon:'🏆', title:'Konu Ustası', desc:'Bir konuyu bitir', check: s => s.completedTopics >= 1 },
+  { id:'lessons10', icon:'📚', title:'Azimli', desc:'10 ders tamamla', check: s => s.totalLessons >= 10 },
+];
+
+// ═══════════════════════════════════
+//  STATE
+// ═══════════════════════════════════
+let state = JSON.parse(localStorage.getItem('sm_state') || 'null') || {
+  completedLessons: {},
+  totalXP: 0,
+  streak: 0,
+  lastPlayDate: null,
+  totalLessons: 0,
+  hasPerfect: false,
+  completedTopics: 0
+};
+
+let lessonState = { topicId: null, lessonId: null, qIndex: 0, hearts: 3, answers: [], correct: 0, startTime: 0 };
+
+function saveState() { localStorage.setItem('sm_state', JSON.stringify(state)); }
+
+// ═══════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const showNav = ['home','profile'].includes(id);
+  document.getElementById('bottom-nav').style.display = showNav ? 'flex' : 'none';
+  if (id === 'home') renderHome();
+  if (id === 'profile') renderProfile();
+}
+
+function goHome() {
+  showScreen('home');
+  updateStreak();
+}
+
+function switchTab(screen, btn) {
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  showScreen(screen);
+}
+
+// ═══════════════════════════════════
+//  STREAK
+// ═══════════════════════════════════
+function updateStreak() {
+  const today = new Date().toDateString();
+  if (state.lastPlayDate !== today) {
+    const yesterday = new Date(); yesterday.setDate(yesterday.getDate()-1);
+    if (state.lastPlayDate === yesterday.toDateString()) state.streak++;
+    else if (state.lastPlayDate !== today) state.streak = 1;
+    state.lastPlayDate = today;
+    saveState();
+  }
+  document.getElementById('streak-count').textContent = state.streak;
+}
+
+// ═══════════════════════════════════
+//  HOME RENDER
+// ═══════════════════════════════════
+function renderHome() {
+  const maxXP = CURRICULUM.reduce((a,t) => a + t.lessons.length * t.xpPerLesson, 0);
+  const pct = Math.round((state.totalXP / maxXP) * 100);
+  document.getElementById('total-xp-label').textContent = state.totalXP + ' XP';
+  document.getElementById('total-xp-bar').style.width = pct + '%';
+
+  const grid = document.getElementById('levels-grid');
+  grid.innerHTML = '';
+
+  let prevTopicDone = true;
+  CURRICULUM.forEach((topic, ti) => {
+    const completedCount = topic.lessons.filter(l => state.completedLessons[l.id]).length;
+    const isUnlocked = prevTopicDone;
+    const isDone = completedCount === topic.lessons.length;
+    if (isDone) prevTopicDone = true; else prevTopicDone = false;
+    // Always unlock first topic
+    const unlocked = ti === 0 || isUnlocked;
+
+    const card = document.createElement('div');
+    card.className = 'level-card ' + (unlocked ? 'unlocked' : 'locked') + (isDone ? ' completed' : '');
+    card.style.setProperty('--card-accent', topic.color);
+    card.style.setProperty('--card-glow', topic.glow);
+    if (unlocked) card.onclick = () => showTopic(topic.id);
+
+    const progPct = topic.lessons.length ? Math.round((completedCount/topic.lessons.length)*100) : 0;
+    const badge = isDone ? `<span class="level-badge badge-done">✓ Tamam</span>` :
+                  !unlocked ? `<span class="level-badge badge-lock">🔒</span>` :
+                  completedCount === 0 ? `<span class="level-badge badge-new">YENİ</span>` : '';
+
+    card.innerHTML = `
+      <div class="level-icon" style="background:${topic.glow}">${topic.icon}</div>
+      <div class="level-info">
+        <div class="level-name">${topic.name}</div>
+        <div class="level-desc">${topic.desc}</div>
+        <div class="level-progress-mini">
+          <div class="level-prog-bar"><div class="level-prog-fill" style="width:${progPct}%;background:${topic.color}"></div></div>
+          <div class="level-prog-label">${completedCount}/${topic.lessons.length} ders</div>
+        </div>
+      </div>
+      ${badge}
+    `;
+    grid.appendChild(card);
+
+    if (!isDone) prevTopicDone = false;
+  });
+
+  // fix unlock logic - unlock next topic if previous is complete
+  const cards = grid.querySelectorAll('.level-card');
+  let canUnlock = true;
+  CURRICULUM.forEach((topic, ti) => {
+    const completedCount = topic.lessons.filter(l => state.completedLessons[l.id]).length;
+    const isDone = completedCount === topic.lessons.length;
+    if (ti > 0 && !canUnlock) {
+      cards[ti].className = 'level-card locked';
+      cards[ti].onclick = null;
+    }
+    if (!isDone) canUnlock = false;
+  });
+}
+
+// ═══════════════════════════════════
+//  TOPIC SCREEN
+// ═══════════════════════════════════
+function showTopic(topicId) {
+  const topic = CURRICULUM.find(t => t.id === topicId);
+  document.getElementById('topic-icon').textContent = topic.icon;
+  document.getElementById('topic-title').textContent = topic.name;
+  document.getElementById('topic-subtitle').textContent = topic.desc;
+  document.getElementById('t-lessons').textContent = topic.lessons.length;
+  const done = topic.lessons.filter(l => state.completedLessons[l.id]).length;
+  document.getElementById('t-done').textContent = done;
+  document.getElementById('t-xp').textContent = done * topic.xpPerLesson;
+
+  const list = document.getElementById('lessons-list');
+  list.innerHTML = '';
+
+  let prevDone = true;
+  topic.lessons.forEach((lesson, li) => {
+    const isDone = !!state.completedLessons[lesson.id];
+    const isLocked = li > 0 && !prevDone;
+
+    const item = document.createElement('div');
+    item.className = 'lesson-item ' + (isDone ? 'done' : '') + (isLocked ? ' locked' : '');
+    if (!isLocked) item.onclick = () => startLesson(topicId, lesson.id);
+
+    const numColor = isDone ? 'background:rgba(6,214,160,.2);color:var(--accent3)' :
+                     isLocked ? 'background:rgba(255,255,255,.05);color:var(--muted)' :
+                     `background:${topic.glow};color:${topic.color}`;
+
+    item.innerHTML = `
+      <div class="lesson-num" style="${numColor}">${isDone ? '✓' : (li+1)}</div>
+      <div class="lesson-text">
+        <div class="lesson-name">${lesson.name}</div>
+        <div class="lesson-hint">${lesson.hint} • ${lesson.questions.length} soru</div>
+      </div>
+      <div class="lesson-arrow">${isLocked ? '🔒' : isDone ? '↺' : '▶'}</div>
+    `;
+    list.appendChild(item);
+    if (!isDone) prevDone = false;
+    else prevDone = true;
+  });
+
+  showScreen('topic');
+}
+
+// ═══════════════════════════════════
+//  LESSON ENGINE
+// ═══════════════════════════════════
+function startLesson(topicId, lessonId) {
+  const topic = CURRICULUM.find(t => t.id === topicId);
+  const lesson = topic.lessons.find(l => l.id === lessonId);
+
+  lessonState = {
+    topicId, lessonId,
+    questions: [...lesson.questions],
+    qIndex: 0,
+    hearts: 3,
+    correct: 0,
+    selected: null,
+    answered: false,
+    startTime: Date.now()
+  };
+
+  showScreen('lesson');
+  renderHearts();
+  renderQuestion();
+}
+
+function renderHearts() {
+  const d = document.getElementById('hearts-display');
+  d.innerHTML = '';
+  for (let i = 0; i < 3; i++) {
+    const h = document.createElement('div');
+    h.className = 'heart';
+    h.textContent = i < lessonState.hearts ? '❤️' : '🖤';
+    d.appendChild(h);
+  }
+}
+
+function renderQuestion() {
+  const { questions, qIndex } = lessonState;
+  const q = questions[qIndex];
+  const pct = (qIndex / questions.length) * 100;
+  document.getElementById('lesson-progress').style.width = pct + '%';
+
+  // Reset feedback
+  const fb = document.getElementById('feedback-bar');
+  fb.className = 'feedback-bar';
+  fb.classList.remove('show');
+
+  const content = document.getElementById('lesson-content');
+  const btn = document.getElementById('continue-btn');
+  btn.disabled = true;
+  btn.textContent = 'Cevapla';
+  lessonState.answered = false;
+  lessonState.selected = null;
+
+  let html = `<div class="question-card">
+    <div class="q-type-label">Soru ${qIndex+1} / ${questions.length}</div>
+    <div class="q-text">${q.q}</div>
+    <div class="q-visual">${q.visual}</div>`;
+
+  if (q.type === 'choice') {
+    html += `<div class="choices">`;
+    const letters = ['A','B','C','D'];
+    q.choices.forEach((c, i) => {
+      html += `<button class="choice-btn" onclick="selectChoice(${i})" id="choice-${i}">
+        <span class="choice-letter">${letters[i]}</span>${c}
+      </button>`;
+    });
+    html += `</div>`;
+  } else {
+    html += `<input class="input-answer" id="input-answer" type="number" inputmode="decimal"
+      placeholder="Cevabını yaz..." oninput="onInputChange(this.value)" onkeydown="if(event.key==='Enter')handleContinue()"/>`;
+  }
+  html += `</div>`;
+  content.innerHTML = html;
+
+  if (q.type === 'input') {
+    setTimeout(() => document.getElementById('input-answer')?.focus(), 100);
+  }
+}
+
+function selectChoice(idx) {
+  if (lessonState.answered) return;
+  lessonState.selected = idx;
+  document.querySelectorAll('.choice-btn').forEach((b,i) => {
+    b.classList.toggle('selected', i === idx);
+  });
+  document.getElementById('continue-btn').disabled = false;
+}
+
+function onInputChange(val) {
+  document.getElementById('continue-btn').disabled = val.trim() === '';
+}
+
+function handleContinue() {
+  const btn = document.getElementById('continue-btn');
+  const q = lessonState.questions[lessonState.qIndex];
+
+  if (!lessonState.answered) {
+    // Check answer
+    let isCorrect = false;
+
+    if (q.type === 'choice') {
+      isCorrect = lessonState.selected === q.answer;
+      document.querySelectorAll('.choice-btn').forEach((b,i) => {
+        b.classList.remove('selected');
+        if (i === q.answer) b.classList.add('correct');
+        else if (i === lessonState.selected && !isCorrect) b.classList.add('wrong');
+      });
+    } else {
+      const input = document.getElementById('input-answer');
+      const userVal = input.value.trim().replace(',','.');
+      isCorrect = userVal === String(q.answer);
+      input.classList.add(isCorrect ? 'correct' : 'wrong');
+      input.disabled = true;
+    }
+
+    lessonState.answered = true;
+    if (isCorrect) lessonState.correct++;
+    else {
+      lessonState.hearts = Math.max(0, lessonState.hearts - 1);
+      renderHearts();
+    }
+
+    // Show feedback
+    const fb = document.getElementById('feedback-bar');
+    document.getElementById('fb-icon').textContent = isCorrect ? '🎉' : '💡';
+    document.getElementById('fb-title').textContent = isCorrect ? 'Harika! Doğru cevap!' : 'Neredeyse! Yanlış.';
+    document.getElementById('fb-title').className = 'fb-title ' + (isCorrect ? 'fb-correct' : 'fb-wrong');
+    document.getElementById('fb-text').textContent = q.explain;
+    fb.className = 'feedback-bar show ' + (isCorrect ? 'correct-fb' : 'wrong-fb');
+
+    btn.disabled = false;
+    btn.textContent = lessonState.qIndex + 1 >= lessonState.questions.length ? 'Tamamla 🎯' : 'Devam Et →';
+
+    if (lessonState.hearts === 0 && !isCorrect) {
+      setTimeout(() => showFailure(), 1200);
+    }
+  } else {
+    // Next question or finish
+    lessonState.qIndex++;
+    if (lessonState.qIndex >= lessonState.questions.length) {
+      finishLesson();
+    } else {
+      renderQuestion();
+    }
+  }
+}
+
+function finishLesson() {
+  const { topicId, lessonId, correct, questions, hearts, startTime } = lessonState;
+  const topic = CURRICULUM.find(t => t.id === topicId);
+  const accuracy = Math.round((correct / questions.length) * 100);
+  const xp = hearts === 0 ? 0 : Math.round(topic.xpPerLesson * (accuracy / 100));
+  const elapsed = Math.round((Date.now() - startTime) / 1000);
+
+  const wasNew = !state.completedLessons[lessonId];
+  state.completedLessons[lessonId] = true;
+  state.totalXP += xp;
+  if (wasNew) state.totalLessons++;
+  if (accuracy === 100) state.hasPerfect = true;
+
+  // Check topic completion
+  const topicDone = topic.lessons.every(l => state.completedLessons[l.id]);
+  if (topicDone) state.completedTopics = Math.max(state.completedTopics, CURRICULUM.filter(t => t.lessons.every(l => state.completedLessons[l.id])).length);
+
+  saveState();
+
+  document.getElementById('r-xp').textContent = '+' + xp;
+  document.getElementById('r-acc').textContent = accuracy + '%';
+  document.getElementById('r-time').textContent = elapsed + 's';
+
+  const perfect = accuracy === 100;
+  document.getElementById('result-emoji').textContent = perfect ? '🏆' : accuracy >= 60 ? '🎉' : '😤';
+  document.getElementById('result-title').textContent = perfect ? 'Mükemmel!' : accuracy >= 60 ? 'Harika İş!' : 'Devam Et!';
+  document.getElementById('result-sub').textContent = perfect ? 'Tüm soruları doğru çözdün!' : `${correct}/${questions.length} soruyu doğru yanıtladın.`;
+
+  if (perfect) spawnConfetti();
+  showScreen('result');
+}
+
+function showFailure() {
+  document.getElementById('r-xp').textContent = '+0';
+  document.getElementById('r-acc').textContent = '0%';
+  document.getElementById('r-time').textContent = '-';
+  document.getElementById('result-emoji').textContent = '😵';
+  document.getElementById('result-title').textContent = 'Can Bitti!';
+  document.getElementById('result-sub').textContent = 'Tekrar dene, bu sefer daha dikkatli ol!';
+  showScreen('result');
+}
+
+function retryLesson() {
+  startLesson(lessonState.topicId, lessonState.lessonId);
+}
+
+function exitLesson() {
+  showScreen('topic');
+  showTopic(lessonState.topicId);
+}
+
+// ═══════════════════════════════════
+//  PROFILE
+// ═══════════════════════════════════
+function renderProfile() {
+  const totalLessons = CURRICULUM.reduce((a,t) => a + t.lessons.length, 0);
+  const done = Object.keys(state.completedLessons).length;
+  const lvl = done < 3 ? 'Başlangıç' : done < 7 ? 'Orta Seviye' : done < 12 ? 'İleri Seviye' : 'Usta';
+  document.getElementById('profile-level').textContent = lvl + ' • ' + state.totalXP + ' XP';
+
+  const grid = document.getElementById('achievements-grid');
+  grid.innerHTML = '';
+  ACHIEVEMENTS.forEach(ach => {
+    const unlocked = ach.check(state);
+    const card = document.createElement('div');
+    card.className = 'achievement-card' + (unlocked ? '' : ' ach-locked');
+    card.innerHTML = `<div class="ach-icon">${ach.icon}</div>
+      <div class="ach-title">${ach.title}</div>
+      <div class="ach-desc">${ach.desc}</div>`;
+    grid.appendChild(card);
+  });
+}
+
+// ═══════════════════════════════════
+//  CONFETTI
+// ═══════════════════════════════════
+function spawnConfetti() {
+  const wrap = document.getElementById('confetti-wrap');
+  wrap.innerHTML = '';
+  const colors = ['#ff6b35','#ffd166','#06d6a0','#118ab2','#c77dff','#ef476f'];
+  for (let i = 0; i < 60; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti-piece';
+    p.style.cssText = `
+      left: ${Math.random()*100}%;
+      background: ${colors[Math.floor(Math.random()*colors.length)]};
+      width: ${6+Math.random()*8}px;
+      height: ${6+Math.random()*8}px;
+      animation-duration: ${1.5+Math.random()*2}s;
+      animation-delay: ${Math.random()*0.8}s;
+      border-radius: ${Math.random() > .5 ? '50%' : '2px'};
+    `;
+    wrap.appendChild(p);
+  }
+  setTimeout(() => wrap.innerHTML = '', 4000);
+}
+
+// ═══════════════════════════════════
+//  SERVICE WORKER
+// ═══════════════════════════════════
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
